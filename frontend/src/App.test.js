@@ -1,8 +1,32 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen, waitFor } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test("displays the API status message returned by the backend", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => ({ msg: "SmartReply API running", docs: "/docs" }),
+  });
+
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(screen.getByRole("status")).toHaveTextContent(/connecting/i);
+  await waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("SmartReply API running");
+  });
+});
+
+test("shows a helpful message when the API request fails", async () => {
+  jest.spyOn(global, "fetch").mockRejectedValue(new Error("Network unavailable"));
+
+  render(<App />);
+
+  await waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Unable to connect to the SmartReply API."
+    );
+  });
 });

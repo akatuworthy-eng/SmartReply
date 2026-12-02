@@ -1,39 +1,33 @@
 import { useEffect, useState } from "react";
-import logo from './logo.svg';
-import './App.css';
+import "./App.css";
 
 function App() {
-  const [message, setMessage] = useState("Loading...");
+  const [message, setMessage] = useState("Connecting to SmartReply API…");
 
   useEffect(() => {
-    // Call your backend API when the component loads
     fetch("https://smartreply-production.up.railway.app")
-      .then((res) => res.json()) // assume backend sends JSON
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`API request failed with status ${res.status}`);
+        }
+        return res.json();
+      })
       .then((data) => {
-        // Example: backend returns { message: "Hello from backend" }
-        setMessage(data.message);
+        setMessage(data.msg || "SmartReply API is online.");
       })
       .catch((err) => {
         console.error("Error fetching from backend:", err);
-        setMessage("Error connecting to backend");
+        setMessage("Unable to connect to the SmartReply API.");
       });
   }, []);
 
   return (
-    <div className="App">
+    <main className="App">
       <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>{message}</p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
+        <h1>SmartReply</h1>
+        <p role="status" aria-live="polite">{message}</p>
       </header>
-    </div>
+    </main>
   );
 }
 
