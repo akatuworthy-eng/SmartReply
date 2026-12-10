@@ -32,7 +32,7 @@ INTENTS = [
         "refund",
         ("refund", "return", "money back", "exchange", "reimburse"),
         "Returns are accepted within 30 days of delivery for unused items. Start one by "
-        "replied to this chat with your order number, and refunds land in 3–5 business days "
+        "replying in this chat with your order number, and refunds land in 3–5 business days "
         "after we receive the item.",
     ),
     (
